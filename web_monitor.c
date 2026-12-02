@@ -103,7 +103,7 @@ void build_json(char *out, size_t max_len) {
 int main() {
     int sfd = socket(AF_INET, SOCK_STREAM, 0), opt = 1;
     setsockopt(sfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-    struct sockaddr_in addr = { .sin_family = AF_INET, .sin_addr.s_addr = INADDR_ANY, .sin_port = htons(PORT) };
+    struct sockaddr_in addr = { .sin_family = AF_INET, .sin_addr.s_addr = INADDR_ANY, .sin_port = htons(getenv("PORT") ? atoi(getenv("PORT")) : PORT) };
     if (bind(sfd, (struct sockaddr *)&addr, sizeof(addr)) < 0) { perror("Bind failed"); return 1; }
     listen(sfd, 10);
     printf("C Retro Terminal Web Server live at: http://127.0.0.1:%d\n", PORT);
