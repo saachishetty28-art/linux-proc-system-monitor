@@ -55,20 +55,20 @@ const char *HTML_PAGE =
 "const usedMb=(performance.memory?(performance.memory.usedJSHeapSize/1048576)+420:totMb*0.24).toFixed(1);"
 "const pct=((usedMb/totMb)*100).toFixed(1);"
 "return {"
-"os:os,kernel:ua.slice(0,52)+"...",uptime:`${h}h ${m}m ${s}s`,"
-"cpu_model:cores+"-Core Client Processor ("+(navigator.platform||"Client")+")","
+"os:os,kernel:ua.slice(0,52)+\"...\",uptime:`${h}h ${m}m ${s}s`,"
+"cpu_model:cores+\"-Core Client Processor (\"+(navigator.platform||\"Client\")+\")\","
 "cores:cores,total_mb:totMb,used_mb:usedMb,mem_pct:pct,"
 "processes:["
-"{pid:1,name:"browser-main",state:"R"},"
-"{pid:14,name:"gpu-compositor",state:"S"},"
-"{pid:28,name:"network-service",state:"S"},"
-"{pid:42,name:"renderer-tab",state:"R"},"
-"{pid:67,name:"audio-sandbox",state:"S"}"
+"{pid:1,name:\"browser-main\",state:\"R\"},"
+"{pid:14,name:\"gpu-compositor\",state:\"S\"},"
+"{pid:28,name:\"network-service\",state:\"S\"},"
+"{pid:42,name:\"renderer-tab\",state:\"R\"},"
+"{pid:67,name:\"audio-sandbox\",state:\"S\"}"
 "]};"
 "}"
 "async function refreshStats(){"
 "const r=await fetch('/api/stats');let d=await r.json();"
-"if(d.mode==="client"){d=getClientDevice();document.getElementById('up-src').textContent='Client Session Telemetry';}"
+"if(d.mode===\"client\"){d=getClientDevice();document.getElementById('up-src').textContent='Client Session Telemetry';}"
 "document.getElementById('os').textContent=d.os;"
 "document.getElementById('kernel').textContent=d.kernel;"
 "document.getElementById('uptime').textContent=d.uptime;"
@@ -162,14 +162,16 @@ int main() {
         socklen_t alen = sizeof(addr);
         int cfd = accept(sfd, (struct sockaddr *)&addr, &alen);
         if (cfd < 0) continue;
-        memset(req, 0, sizeof(req)); read(cfd, req, sizeof(req) - 1);
-        if (!strncmp(req, "GET /api/stats", 14)) {
-            char jd[16384]; build_json(jd, sizeof(jd));
-            int n = snprintf(resp, BUFFER_SIZE, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s", strlen(jd), jd);
-            write(cfd, resp, n);
-        } else {
-            int n = snprintf(resp, BUFFER_SIZE, "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s", strlen(HTML_PAGE), HTML_PAGE);
-            write(cfd, resp, n);
+        memset(req, 0, sizeof(req));
+        if (read(cfd, req, sizeof(req) - 1) > 0) {
+            if (!strncmp(req, "GET /api/stats", 14)) {
+                char jd[16384]; build_json(jd, sizeof(jd));
+                int n = snprintf(resp, BUFFER_SIZE, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s", strlen(jd), jd);
+                if (write(cfd, resp, n) < 0) {}
+            } else {
+                int n = snprintf(resp, BUFFER_SIZE, "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s", strlen(HTML_PAGE), HTML_PAGE);
+                if (write(cfd, resp, n) < 0) {}
+            }
         }
         close(cfd);
     }
