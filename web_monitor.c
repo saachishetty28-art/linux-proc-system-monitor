@@ -63,7 +63,7 @@ const char *HTML_PAGE =
 "{pid:14,name:\"gpu-compositor\",state:\"S\"},"
 "{pid:28,name:\"network-service\",state:\"S\"},"
 "{pid:42,name:\"renderer-tab\",state:\"R\"},"
-"{pid:67,name:\"audio-sandbox\",state:\"S\"}"
+"{pid:67,name:\"audio-sandbox\",state:\"S\"},{pid:84,name:\"storage-service\",state:\"S\"},{pid:102,name:\"v8-worker-thread\",state:\"R\"},{pid:119,name:\"dns-resolver\",state:\"S\"},{pid:134,name:\"tls-crypto-proc\",state:\"S\"},{pid:158,name:\"dom-layout-eng\",state:\"R\"},{pid:176,name:\"idle-gc-sweep\",state:\"S\"}"
 "]};"
 "}"
 "async function refreshStats(){"
